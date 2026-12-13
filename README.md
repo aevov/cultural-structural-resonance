@@ -39,7 +39,7 @@ are producible, in place of a record of surface forms.
 | [ERRATA.md](ERRATA.md) | six dated corrections against earlier artefacts of this framework |
 | [figures/aevgr-sections.svg](figures/aevgr-sections.svg) | the section map, drawn from the table in AEVGR.md |
 | [CITATION.bib](CITATION.bib) | the citation form, including the resolvable Zenodo DOIs |
-| [check_csr.py](check_csr.py) | the checker for this repository: link targets, digest manifest, name form, derived counts, privacy scan |
+| [check_csr.py](https://github.com/aevov/cultural-structural-resonance/blob/main/check_csr.py) | the checker for this repository: link targets, digest manifest, name form, derived counts, privacy scan. The route is absolute because the Hub mirror of this tree, named below, does not carry the checker: the file holds the private-name inventory as the literal strings it greps for, so copying it to a second host would publish the list it exists to protect. |
 | [LICENSE](LICENSE) | CC BY 4.0 for the documents |
 
 ## The name collision, stated once
@@ -78,6 +78,7 @@ Read [STATUS.md](STATUS.md) before citing any of these in a document that has to
 | [aevov/quantum-web-standards](https://github.com/aevov/quantum-web-standards), [aevov/quantum-internet](https://github.com/aevov/quantum-internet) | the Wave ladder this programme's capability tiers are placed on |
 | [wpwakanda/auf-library](https://huggingface.co/spaces/wpwakanda/auf-library) | the paper library Space, which serves this paper among 98 documents |
 | [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | the cognitive-safety record, whose fifth-phase condition is the one this format's recovery claim needs |
+| [wpwakanda/cultural-structural-resonance](https://huggingface.co/datasets/wpwakanda/cultural-structural-resonance) | the Hub dataset mirror of this tree: the documents and the figure at their repository paths, the card being this file under Hub metadata and byte-identical to it, and `MIRROR.md` printing the bytes, words and SHA-256 of each file the mirror serves together with the routes to read them from. The checker is not carried, for the reason given in the contents table. |
 
 ## What this repository does not contain
 

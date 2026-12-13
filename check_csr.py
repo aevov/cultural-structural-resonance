@@ -79,6 +79,10 @@ ROUTES = {
     "https://creativecommons.org/licenses/by/4.0/legalcode": "licence text",
     "https://creativecommons.org/licenses/by/4.0/deed.en": "licence summary",
     "https://github.com/aevov/cultural-structural-resonance": "this record, live after publication",
+    "https://github.com/aevov/cultural-structural-resonance/blob/main/check_csr.py":
+        "the checker on the default branch, which the Hub mirror does not carry",
+    "https://huggingface.co/datasets/wpwakanda/cultural-structural-resonance":
+        "this record's Hub dataset mirror, live after the mirror push",
 }
 UA = "Mozilla/5.0 (csr record check)"
 CELLS = ["FILES", "PRIVATE", "MONEY", "NAME", "ROUTES", "COUNTS", "LINKS", "DATES"]
