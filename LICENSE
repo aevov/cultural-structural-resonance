@@ -1,0 +1,73 @@
+Licence terms for this repository
+
+Copyright (c) 2026 Babatope Afolabi · WPWakanda LLC d/b/a Aevov Corporation.
+ORCID 0009-0002-9146-2587. Designation 2026-12-13, version 1.0.
+
+This repository distinguishes three classes of material: the documents, the checker that
+grades them, and the mechanisms they describe. The first two carry a licence, the third
+does not. Read each section before reusing anything.
+
+1. DOCUMENTS — CC BY 4.0
+
+The prose, tables and diagrams in README.md, AEVGR.md, MAP.md, STATUS.md, ERRATA.md,
+CITATION.bib and figures/ are licensed under the Creative Commons Attribution 4.0
+International licence. The canonical text is at
+https://creativecommons.org/licenses/by/4.0/legalcode and the human-readable summary at
+https://creativecommons.org/licenses/by/4.0/deed.en
+
+You may copy, redistribute, adapt and build commercially on these documents on one
+condition: attribution. Credit as
+
+    Babatope Afolabi, "Cultural Structural Resonance: a Universal Framework for Language
+    Preservation Through the Afolabi Computing Language and the .aevGR Resonance Archive",
+    Aevov / WPWakanda LLC, 2026. ORCID 0009-0002-9146-2587.
+
+and link to this repository. Where a figure, table or identifier here belongs to a third
+party, including the ISO 639-3 codes, the UNESCO categories and the Zenodo records cited,
+that party's own terms continue to apply to it.
+
+2. CHECKER — CC BY 4.0
+
+check_csr.py is the record's verification path: it grades the link targets, the derived
+counts, the name form and the privacy boundary of the files above. It carries the same
+licence as the documents, so a reader can rerun it against a clone and compare output.
+It is published to make the figures checkable, not as reference code for an archive tool.
+
+3. MECHANISMS — NOT LICENSED BY THIS REPOSITORY
+
+Nothing here grants any right to the executable material the documents describe. That
+includes the mesh storage layer the format addresses, the Sentience Coordinate derivation
+the archive's fourth section depends on, the rehydration step its fifth section names, the
+canvas rendering, the record layer behind the archival statement, and every implementation
+detail of a running system in the Aevov estate.
+
+Those are trade secrets of WPWakanda LLC d/b/a Aevov Corporation. They are not published
+here or elsewhere in this account, and are available only under a written agreement.
+Contact: https://github.com/aevov
+
+4. PRIOR ART
+
+The format designation, the section and field lists, the tier plan, the nine-variant
+inventory, the claim-status register and the errata in this repository are published as
+prior art. Publication here is not a grant of licence and not a waiver of any claim. The
+framework's earlier public statement of the same subject is the 2026 paper served in
+aevov/auf-papers. Any party preserving a language tradition by the method described here
+is asked to cite it.
+
+5. MATERIAL ABOUT PEOPLE AND COMMUNITIES
+
+This repository describes languages, not speakers. No individual is named, and the format's
+Living Speaker Index is specified so that an archive cannot identify a person. Where a
+tradition's knowledge is discussed, it is discussed as the tradition's own, and no claim is
+made to own it. Community authorisation is a condition of any archive, and is outside the
+scope of these terms.
+
+6. NO WARRANTY
+
+The documents are provided as they are, without warranty of any kind, express or implied,
+to the extent permitted by applicable law. The statements about the estate's implementation
+depth are readings taken on stated dates against surfaces that were open to the reader, and
+a surface that moves may move a verdict; STATUS.md names the date of each read. Statements
+about third parties' systems describe their published material and are not claims about
+undisclosed internals. This repository states no price, makes no offering, and contains no
+projection of value.
