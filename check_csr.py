@@ -56,6 +56,48 @@ PRIVATE_FIGURES = [
     "research-months", "substrate_affinity", "domain_cluster", "coherence_signature",
     "oyèkú", "oyeku", "16-coordinate language",
 ]
+# The estate's platform designation is a record of its own, checked out beside this one. The README places it
+# and prints three figures read from that checkout; DESIGNATION re-reads all three, so a placement whose pin,
+# byte count or digest went stale is a finding here rather than a sentence a reader has to trust. The read is
+# declared above ROUTES because the pinned blob route is one of the routes this checker declares: typed here
+# it would age against the record it cites, and a record that moves would then fail a checker that said so.
+OPENS_DIR = os.path.normpath(os.path.join(HERE, os.pardir, "opensi-repo"))
+# Printed in findings instead of OPENS_DIR, so the gate never writes this machine's checkout
+# location into a message a record quotes.
+OPENS_AT = os.path.relpath(OPENS_DIR, HERE)
+OPENS_FILE = "DESIGNATION.md"
+
+
+def _sh(cmd):
+    """One shell pipeline, as (stdout, error). The designation read runs three of them against the record."""
+    try:
+        p = subprocess.run(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+    except Exception as e:
+        return None, "%s" % e
+    if p.returncode != 0:
+        return None, (p.stderr.decode("utf-8", "replace").strip() or "exit %d" % p.returncode)
+    return p.stdout.decode("utf-8", "replace").strip(), None
+
+
+def designation_read():
+    """The tip, the byte count and the digest, re-read from the designation record's own object store."""
+    if not os.path.isdir(os.path.join(OPENS_DIR, ".git")):
+        return None, "no checkout of the designation record at %s" % OPENS_AT
+    d = shlex.quote(OPENS_DIR)
+    tip, err = _sh("git -C %s rev-parse HEAD" % d)
+    if err or not re.fullmatch(r"[0-9a-f]{40}", tip or ""):
+        return None, "git -C %s rev-parse HEAD: %s" % (OPENS_AT, err or "read %r" % tip)
+    raw, err = _sh("git -C %s show %s:%s | wc -c" % (d, tip, OPENS_FILE))
+    if err or not re.fullmatch(r"\d+", raw or ""):
+        return None, "git -C %s show %s:%s | wc -c: %s" % (OPENS_AT, tip, OPENS_FILE, err or "read %r" % raw)
+    dig, err = _sh("git -C %s show %s:%s | sha256sum" % (d, tip, OPENS_FILE))
+    head = (dig or "").split()[0]
+    if err or not re.fullmatch(r"[0-9a-f]{64}", head):
+        return None, "git -C %s show %s:%s | sha256sum: %s" % (OPENS_AT, tip, OPENS_FILE,
+                                                              err or "read %r" % dig)
+    return {"pin": tip, "bytes": int(raw), "digest": head}, None
+
+
 # Routes this record publishes. The value is what was read there.
 ROUTES = {
     "https://github.com/aevov/auf-papers": "the 2026 paper, public, default branch master",
@@ -89,12 +131,21 @@ ROUTES = {
     "https://huggingface.co/datasets/wpwakanda/cultural-structural-resonance":
         "this record's Hub dataset mirror, live after the mirror push",
     "https://github.com/aevov/opensi": "the estate's platform designation record, public",
-    "https://github.com/aevov/opensi/blob/ec442ce2111a04d607ee997af6a224718d6d098e/DESIGNATION.md":
-        "the designation at its commit pin; the DESIGNATION cell re-reads the byte count and digest from the record",
     "https://huggingface.co/spaces/wpwakanda/opensi": "the designation Space, read at its project root",
     "https://wpwakanda-opensi.static.hf.space/index.html": "the served designation page, HTTP 200",
     "https://wpwakanda-opensi.static.hf.space/conditions.html": "the served conditions page, HTTP 200",
 }
+
+# The pinned designation route is declared from that git read rather than typed, so it moves with the
+# record instead of ageing at the snapshot this checker was authored at. Where no checkout of the record
+# is present beside this one the read does not run and the route is not declared; DESIGNATION names that
+# case as its own finding, so the run does not pass a placement it could not grade.
+_OPENS_REG, _OPENS_REG_ERR = designation_read()
+if _OPENS_REG is not None:
+    ROUTES["https://github.com/aevov/opensi/blob/%s/%s" % (_OPENS_REG["pin"], OPENS_FILE)] = (
+        "the designation at its commit pin; the DESIGNATION cell re-reads the byte count and digest "
+        "from the record")
+
 UA = "Mozilla/5.0 (csr record check)"
 CELLS = ["FILES", "PRIVATE", "MONEY", "NAME", "ROUTES", "COUNTS", "LINKS", "DATES", "DESIGNATION"]
 DOCS = ["README.md", "AEVGR.md", "MAP.md", "STATUS.md", "ERRATA.md"]
@@ -103,14 +154,6 @@ SCAN = [f for f in TREE_FILES if f != "check_csr.py"]
 # Routes that only exist once this repository is created. Declared, graded after the push.
 SELF = {"https://github.com/aevov/cultural-structural-resonance"}
 
-# The estate's platform designation is a record of its own, checked out beside this one. The README places it
-# and prints three figures read from that checkout; DESIGNATION re-reads all three, so a placement whose pin,
-# byte count or digest went stale is a finding here rather than a sentence a reader has to trust.
-OPENS_DIR = os.path.normpath(os.path.join(HERE, os.pardir, "opensi-repo"))
-# Printed in findings instead of OPENS_DIR, so the gate never writes this machine's checkout
-# location into a message a record quotes.
-OPENS_AT = os.path.relpath(OPENS_DIR, HERE)
-OPENS_FILE = "DESIGNATION.md"
 OPENS_HEADING = "## The platform designation this record sits on"
 OPENS_LINKS = ["https://github.com/aevov/opensi",
                "https://github.com/aevov/opensi/blob/",
@@ -335,36 +378,6 @@ def cell_DATES(files, opts):
             if mo < 1 or mo > 12 or d < 1 or d > 31 or (y, mo, d) > lim:
                 yield "%s:%d prints the date %s, after the designation or not a calendar day" % (
                     rel, line, m.group(0))
-
-
-def _sh(cmd):
-    """One shell pipeline, as (stdout, error). The designation read runs three of them against the record."""
-    try:
-        p = subprocess.run(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
-    except Exception as e:
-        return None, "%s" % e
-    if p.returncode != 0:
-        return None, (p.stderr.decode("utf-8", "replace").strip() or "exit %d" % p.returncode)
-    return p.stdout.decode("utf-8", "replace").strip(), None
-
-
-def designation_read():
-    """The tip, the byte count and the digest, re-read from the designation record's own object store."""
-    if not os.path.isdir(os.path.join(OPENS_DIR, ".git")):
-        return None, "no checkout of the designation record at %s" % OPENS_AT
-    d = shlex.quote(OPENS_DIR)
-    tip, err = _sh("git -C %s rev-parse HEAD" % d)
-    if err or not re.fullmatch(r"[0-9a-f]{40}", tip or ""):
-        return None, "git -C %s rev-parse HEAD: %s" % (OPENS_AT, err or "read %r" % tip)
-    raw, err = _sh("git -C %s show %s:%s | wc -c" % (d, tip, OPENS_FILE))
-    if err or not re.fullmatch(r"\d+", raw or ""):
-        return None, "git -C %s show %s:%s | wc -c: %s" % (OPENS_AT, tip, OPENS_FILE, err or "read %r" % raw)
-    dig, err = _sh("git -C %s show %s:%s | sha256sum" % (d, tip, OPENS_FILE))
-    head = (dig or "").split()[0]
-    if err or not re.fullmatch(r"[0-9a-f]{64}", head):
-        return None, "git -C %s show %s:%s | sha256sum: %s" % (OPENS_AT, tip, OPENS_FILE,
-                                                              err or "read %r" % dig)
-    return {"pin": tip, "bytes": int(raw), "digest": head}, None
 
 
 def cell_DESIGNATION(files, opts):
