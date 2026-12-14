@@ -23,12 +23,17 @@ COUNTS    the figures this record derives from its own tables are recomputed fro
           nine variants, five tiers, the tier sum, and the section counts drawn in the figure.
 LINKS     a relative path resolves under the tree, and a heading anchor matches a heading slug.
 DATES     every ISO date is a real calendar day and is not later than the designation date.
+DESIGNATION the platform-designation placement in README.md, graded against the record it cites. The commit,
+          the byte count and the digest are re-read from that checkout with git, the record relation and the
+          two bounds are required as whole sentences, and a page route written under the Hub project route is
+          refused because it resolves nowhere.
 
 Exits 1 on any finding and prints file, line and the literal for each one.
 """
 import hashlib
 import os
 import re
+import shlex
 import subprocess
 import sys
 import urllib.parse
@@ -83,14 +88,52 @@ ROUTES = {
         "the checker on the default branch, which the Hub mirror does not carry",
     "https://huggingface.co/datasets/wpwakanda/cultural-structural-resonance":
         "this record's Hub dataset mirror, live after the mirror push",
+    "https://github.com/aevov/opensi": "the estate's platform designation record, public",
+    "https://github.com/aevov/opensi/blob/ec442ce2111a04d607ee997af6a224718d6d098e/DESIGNATION.md":
+        "the designation at its commit pin; the DESIGNATION cell re-reads the byte count and digest from the record",
+    "https://huggingface.co/spaces/wpwakanda/opensi": "the designation Space, read at its project root",
+    "https://wpwakanda-opensi.static.hf.space/index.html": "the served designation page, HTTP 200",
+    "https://wpwakanda-opensi.static.hf.space/conditions.html": "the served conditions page, HTTP 200",
 }
 UA = "Mozilla/5.0 (csr record check)"
-CELLS = ["FILES", "PRIVATE", "MONEY", "NAME", "ROUTES", "COUNTS", "LINKS", "DATES"]
+CELLS = ["FILES", "PRIVATE", "MONEY", "NAME", "ROUTES", "COUNTS", "LINKS", "DATES", "DESIGNATION"]
 DOCS = ["README.md", "AEVGR.md", "MAP.md", "STATUS.md", "ERRATA.md"]
 # The checker holds the inventory it grades against, so its own lines are not a publication.
 SCAN = [f for f in TREE_FILES if f != "check_csr.py"]
 # Routes that only exist once this repository is created. Declared, graded after the push.
 SELF = {"https://github.com/aevov/cultural-structural-resonance"}
+
+# The estate's platform designation is a record of its own, checked out beside this one. The README places it
+# and prints three figures read from that checkout; DESIGNATION re-reads all three, so a placement whose pin,
+# byte count or digest went stale is a finding here rather than a sentence a reader has to trust.
+OPENS_DIR = os.path.normpath(os.path.join(HERE, os.pardir, "opensi-repo"))
+# Printed in findings instead of OPENS_DIR, so the gate never writes this machine's checkout
+# location into a message a record quotes.
+OPENS_AT = os.path.relpath(OPENS_DIR, HERE)
+OPENS_FILE = "DESIGNATION.md"
+OPENS_HEADING = "## The platform designation this record sits on"
+OPENS_LINKS = ["https://github.com/aevov/opensi",
+               "https://github.com/aevov/opensi/blob/",
+               "https://huggingface.co/spaces/wpwakanda/opensi",
+               "https://wpwakanda-opensi.static.hf.space/index.html",
+               "https://wpwakanda-opensi.static.hf.space/conditions.html"]
+# The relation this record states for itself, then the two bounds the owner ruled into every estate placement.
+# Graded as whole sentences, because a placement that keeps the routes and drops the bound is what this
+# cell is for.
+OPENS_RELATION = ("This record is the estate's name and archive layer: it designates the `.aevGR` format and "
+                  "states which structures carry that extension, and the Open SI holder register and this "
+                  "record's holder rows are separate inventories of the same kind of evidence, with the estate "
+                  "routing the platform name through the Quantum Name Service.")
+OPENS_BOUNDARIES = [
+    "The designation is a definition with a status printed on every row rather than an enforceable exclusion, "
+    "and general, commercial and political use of the words by others is not contested here.",
+    "The estate holds none of the seven conventional labels for the name, since all seven resolve to third "
+    "parties and the GitHub login `opensi` and the Hugging Face profile of that name are taken, and the route "
+    "the estate uses runs through the Quantum Name Service, which a conventional browser does not resolve.",
+]
+# The Hub project route serves its root: a page suffix under it answers 404, so the static host is the only
+# route that reaches a page. Graded across every document, not only the index.
+HUB_PAGE = re.compile(r"huggingface\.co/spaces/wpwakanda/opensi/[^\s)\]>\"'`]*\.html")
 
 
 def read(rel):
@@ -294,9 +337,68 @@ def cell_DATES(files, opts):
                     rel, line, m.group(0))
 
 
+def _sh(cmd):
+    """One shell pipeline, as (stdout, error). The designation read runs three of them against the record."""
+    try:
+        p = subprocess.run(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+    except Exception as e:
+        return None, "%s" % e
+    if p.returncode != 0:
+        return None, (p.stderr.decode("utf-8", "replace").strip() or "exit %d" % p.returncode)
+    return p.stdout.decode("utf-8", "replace").strip(), None
+
+
+def designation_read():
+    """The tip, the byte count and the digest, re-read from the designation record's own object store."""
+    if not os.path.isdir(os.path.join(OPENS_DIR, ".git")):
+        return None, "no checkout of the designation record at %s" % OPENS_AT
+    d = shlex.quote(OPENS_DIR)
+    tip, err = _sh("git -C %s rev-parse HEAD" % d)
+    if err or not re.fullmatch(r"[0-9a-f]{40}", tip or ""):
+        return None, "git -C %s rev-parse HEAD: %s" % (OPENS_AT, err or "read %r" % tip)
+    raw, err = _sh("git -C %s show %s:%s | wc -c" % (d, tip, OPENS_FILE))
+    if err or not re.fullmatch(r"\d+", raw or ""):
+        return None, "git -C %s show %s:%s | wc -c: %s" % (OPENS_AT, tip, OPENS_FILE, err or "read %r" % raw)
+    dig, err = _sh("git -C %s show %s:%s | sha256sum" % (d, tip, OPENS_FILE))
+    head = (dig or "").split()[0]
+    if err or not re.fullmatch(r"[0-9a-f]{64}", head):
+        return None, "git -C %s show %s:%s | sha256sum: %s" % (OPENS_AT, tip, OPENS_FILE,
+                                                              err or "read %r" % dig)
+    return {"pin": tip, "bytes": int(raw), "digest": head}, None
+
+
+def cell_DESIGNATION(files, opts):
+    rd = files.get("README.md", "")
+    flat = " ".join(rd.split())
+    reg, err = designation_read()
+    if reg is None:
+        yield "the placement cannot be graded against the record (%s)" % err
+    else:
+        blob = "https://github.com/aevov/opensi/blob/%s/%s" % (reg["pin"], OPENS_FILE)
+        if blob not in flat:
+            yield "README.md carries no blob-pinned route: %s reads %s at that commit" % (blob, reg["pin"])
+        printed = "%s bytes" % format(reg["bytes"], ",")
+        if printed not in flat:
+            yield "README.md does not print %s: %s is %d bytes at commit %s" % (
+                printed, OPENS_FILE, reg["bytes"], reg["pin"])
+        if reg["digest"] not in flat:
+            yield "README.md does not print the SHA-256 %s: %s hashes to that at commit %s" % (
+                reg["digest"], OPENS_FILE, reg["pin"])
+    for u in OPENS_LINKS:
+        if u not in flat:
+            yield "README.md carries no route %s" % u
+    for s in [OPENS_RELATION] + OPENS_BOUNDARIES:
+        if " ".join(s.split()) not in flat:
+            yield "README.md does not carry the sentence %r" % s[:64]
+    for rel in SCAN:
+        body = files.get(rel, "")
+        for m in HUB_PAGE.finditer(body):
+            yield ("%s:%d prints the Hub page route %s, which resolves nowhere: the Space is routed at its "
+                   "root and the pages are routed on the static host") % (
+                   rel, body[:m.start()].count("\n") + 1, m.group(0))
+
+
 RUNNERS = {c: globals()["cell_" + c] for c in CELLS}
-
-
 def gather(files, opts, only=None):
     out = []
     for c in CELLS:
@@ -347,10 +449,59 @@ MUTANTS = [
 ]
 
 
+def _drop_placement(files, rel):
+    """Cut the designation section, heading included, so the cell has to notice the placement is gone."""
+    body = files[rel]
+    i = body.find(OPENS_HEADING)
+    j = body.find("\n## ", i + len(OPENS_HEADING)) if i >= 0 else -1
+    if i < 0 or j < 0:
+        return files
+    files[rel] = body[:i] + body[j + 1:]
+    return files
+
+
+def designation_mutants(files):
+    """Edits whose needles are read from the placement as it stands: a pin that moves in the designation
+    record moves the mutation with it, instead of leaving a stale literal in this checker. The needles come
+    from the section, not the whole index, so a byte figure quoted elsewhere is not what gets cut."""
+    body = files.get("README.md", "")
+    i = body.find(OPENS_HEADING)
+    sec = body[i:] if i >= 0 else body
+
+    def printed(rx, group=1):
+        m = re.search(rx, sec)
+        return m.group(group) if m else ""
+
+    def cut(needle, replacement):
+        def edit(f):
+            if needle and needle in f["README.md"]:
+                f["README.md"] = f["README.md"].replace(needle, replacement)
+            return f
+        return edit
+
+    pin = printed(r"opensi/blob/([0-9a-f]{40})/DESIGNATION\.md")
+    digest = printed(r"`([0-9a-f]{64})`")
+    nbytes = printed(r"(\d[\d,]*) bytes")
+    return [
+        ("designation placement deleted", lambda f: _drop_placement(f, "README.md"), "DESIGNATION"),
+        ("designation pin moved", cut(pin, "0" * 40), "DESIGNATION"),
+        ("designation digest altered", cut(digest, hashlib.sha256(b"designation").hexdigest()), "DESIGNATION"),
+        ("designation byte read stale", cut("%s bytes" % nbytes, "9,999 bytes"), "DESIGNATION"),
+        ("Hub page route planted", cut("spaces/wpwakanda/opensi)", "spaces/wpwakanda/opensi/conditions.html)"),
+         "DESIGNATION"),
+        ("bound turned into an exclusion", cut("is not contested here", "is reserved to this estate alone"),
+         "DESIGNATION"),
+        ("label bound inverted", cut("since all seven resolve to third parties",
+                                    "since the estate holds all seven of them"), "DESIGNATION"),
+        ("relation sentence dropped", cut("name and archive layer", "archive layer"), "DESIGNATION"),
+    ]
+
+
 def selftest():
     files = load()
+    edits = MUTANTS + designation_mutants(files)
     caught, escaped = 0, []
-    for label, mutate, want in MUTANTS:
+    for label, mutate, want in edits:
         probe = dict(files)
         mutate(probe)
         hits = gather(probe, {}, only=[want])
@@ -363,7 +514,7 @@ def selftest():
         else:
             escaped.append(label)
             print("  ESCAPED %-32s (cell %s printed nothing)" % (label, want))
-    print("selftest %d of %d edits graded, %d escaped" % (caught, len(MUTANTS), len(escaped)))
+    print("selftest %d of %d edits graded, %d escaped" % (caught, len(edits), len(escaped)))
     return 1 if escaped else 0
 
 

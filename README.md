@@ -39,7 +39,7 @@ are producible, in place of a record of surface forms.
 | [ERRATA.md](ERRATA.md) | six dated corrections against earlier artefacts of this framework |
 | [figures/aevgr-sections.svg](figures/aevgr-sections.svg) | the section map, drawn from the table in AEVGR.md |
 | [CITATION.bib](CITATION.bib) | the citation form, including the resolvable Zenodo DOIs |
-| [check_csr.py](https://github.com/aevov/cultural-structural-resonance/blob/main/check_csr.py) | the checker for this repository: link targets, digest manifest, name form, derived counts, privacy scan. The route is absolute because the Hub mirror of this tree, named below, does not carry the checker: the file holds the private-name inventory as the literal strings it greps for, so copying it to a second host would publish the list it exists to protect. |
+| [check_csr.py](https://github.com/aevov/cultural-structural-resonance/blob/main/check_csr.py) | the checker for this repository: link targets, digest manifest, name form, derived counts, privacy scan, and the platform-designation placement below re-read against the record it cites. The route is absolute because the Hub mirror of this tree, named below, does not carry the checker: the file holds the private-name inventory as the literal strings it greps for, so copying it to a second host would publish the list it exists to protect. |
 | [LICENSE](LICENSE) | CC BY 4.0 for the documents |
 
 ## The name collision, stated once
@@ -79,6 +79,28 @@ Read [STATUS.md](STATUS.md) before citing any of these in a document that has to
 | [wpwakanda/auf-library](https://huggingface.co/spaces/wpwakanda/auf-library) | the paper library Space, which serves this paper among 98 documents |
 | [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | the cognitive-safety record, whose fifth-phase condition is the one this format's recovery claim needs |
 | [wpwakanda/cultural-structural-resonance](https://huggingface.co/datasets/wpwakanda/cultural-structural-resonance) | the Hub dataset mirror of this tree: the documents and the figure at their repository paths, the card being this file under Hub metadata and byte-identical to it, and `MIRROR.md` printing the bytes, words and SHA-256 of each file the mirror serves together with the routes to read them from. The checker is not carried, for the reason given in the contents table. |
+
+## The platform designation this record sits on
+
+The record [aevov/opensi](https://github.com/aevov/opensi) carries the estate's platform designation, and its
+[DESIGNATION.md](https://github.com/aevov/opensi/blob/ec442ce2111a04d607ee997af6a224718d6d098e/DESIGNATION.md)
+is read here at commit `ec442ce2111a04d607ee997af6a224718d6d098e`: 3,901 bytes, hashing to SHA-256
+`8c131ce544d0ce36a6770ad023556a11e17b3d652fba2472f3130a9f7d55f421`. The Space
+[wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) serves the same record at its project root,
+and its pages are read at [index.html](https://wpwakanda-opensi.static.hf.space/index.html) and
+[conditions.html](https://wpwakanda-opensi.static.hf.space/conditions.html): a page suffix added to the Hub
+route answers 404, so the root route and the static host are the two forms carried here.
+
+This record is the estate's name and archive layer: it designates the `.aevGR` format and states which
+structures carry that extension, and the Open SI holder register and this record's holder rows are separate
+inventories of the same kind of evidence, with the estate routing the platform name through the Quantum Name
+Service.
+
+The designation is a definition with a status printed on every row rather than an enforceable exclusion, and
+general, commercial and political use of the words by others is not contested here. The estate holds none of
+the seven conventional labels for the name, since all seven resolve to third parties and the GitHub login
+`opensi` and the Hugging Face profile of that name are taken, and the route the estate uses runs through the
+Quantum Name Service, which a conventional browser does not resolve.
 
 ## What this repository does not contain
 
