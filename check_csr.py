@@ -80,22 +80,40 @@ def _sh(cmd):
 
 
 def designation_read():
-    """The tip, the byte count and the digest, re-read from the designation record's own object store."""
+    """The cited commit, the byte count and the digest, re-read from the designation record's own object store.
+
+    The commit is `git log -1 --format=%H -- DESIGNATION.md`, the one which wrote the cited file, and not
+    `git rev-parse HEAD`: the designation repository is committed to for other files, and a route pinned at that
+    head names a commit carrying nothing of the designation. The byte count and digest are read at the same commit
+    the route resolves to, so this record's declared blob route and its figures move together.
+    """
     if not os.path.isdir(os.path.join(OPENS_DIR, ".git")):
         return None, "no checkout of the designation record at %s" % OPENS_AT
     d = shlex.quote(OPENS_DIR)
-    tip, err = _sh("git -C %s rev-parse HEAD" % d)
-    if err or not re.fullmatch(r"[0-9a-f]{40}", tip or ""):
-        return None, "git -C %s rev-parse HEAD: %s" % (OPENS_AT, err or "read %r" % tip)
-    raw, err = _sh("git -C %s show %s:%s | wc -c" % (d, tip, OPENS_FILE))
+    pin, err = _sh("git -C %s log -1 --format=%%H -- %s" % (d, OPENS_FILE))
+    if err or not re.fullmatch(r"[0-9a-f]{40}", pin or ""):
+        return None, "git -C %s log -1 --format=%%H -- %s: %s" % (OPENS_AT, OPENS_FILE, err or "read %r" % pin)
+    raw, err = _sh("git -C %s show %s:%s | wc -c" % (d, pin, OPENS_FILE))
     if err or not re.fullmatch(r"\d+", raw or ""):
-        return None, "git -C %s show %s:%s | wc -c: %s" % (OPENS_AT, tip, OPENS_FILE, err or "read %r" % raw)
-    dig, err = _sh("git -C %s show %s:%s | sha256sum" % (d, tip, OPENS_FILE))
+        return None, "git -C %s show %s:%s | wc -c: %s" % (OPENS_AT, pin, OPENS_FILE, err or "read %r" % raw)
+    dig, err = _sh("git -C %s show %s:%s | sha256sum" % (d, pin, OPENS_FILE))
     head = (dig or "").split()[0]
     if err or not re.fullmatch(r"[0-9a-f]{64}", head):
-        return None, "git -C %s show %s:%s | sha256sum: %s" % (OPENS_AT, tip, OPENS_FILE,
+        return None, "git -C %s show %s:%s | sha256sum: %s" % (OPENS_AT, pin, OPENS_FILE,
                                                               err or "read %r" % dig)
-    return {"pin": tip, "bytes": int(raw), "digest": head}, None
+    return {"pin": pin, "bytes": int(raw), "digest": head}, None
+
+
+def designation_tip():
+    """The designation repository's own head, read so the pin mutation has a second commit to retarget to.
+
+    Kept apart from `designation_read()` on purpose: the two are expected to differ, since the record is committed
+    to for files other than the cited one.
+    """
+    out, err = _sh("git -C %s rev-parse HEAD" % shlex.quote(OPENS_DIR))
+    if err or not re.fullmatch(r"[0-9a-f]{40}", out or ""):
+        return None
+    return out
 
 
 # Routes this record publishes. The value is what was read there.
@@ -495,9 +513,18 @@ def designation_mutants(files):
     pin = printed(r"opensi/blob/([0-9a-f]{40})/DESIGNATION\.md")
     digest = printed(r"`([0-9a-f]{64})`")
     nbytes = printed(r"(\d[\d,]*) bytes")
+    head = designation_tip()
+    if head is None:
+        raise SystemExit("the designation record at %s gives no readable head, so the mutation below has no second "
+                         "commit to retarget to" % OPENS_AT)
+    if head == pin:
+        raise SystemExit("DESIGNATION.md's writer commit is the designation record's head (%s), so the mutation "
+                         "below retypes nothing and grades nothing" % head[:12])
     return [
         ("designation placement deleted", lambda f: _drop_placement(f, "README.md"), "DESIGNATION"),
         ("designation pin moved", cut(pin, "0" * 40), "DESIGNATION"),
+        ("designation routed at the record repository's head instead of the commit that wrote it",
+         cut(pin, head), "DESIGNATION"),
         ("designation digest altered", cut(digest, hashlib.sha256(b"designation").hexdigest()), "DESIGNATION"),
         ("designation byte read stale", cut("%s bytes" % nbytes, "9,999 bytes"), "DESIGNATION"),
         ("Hub page route planted", cut("spaces/wpwakanda/opensi)", "spaces/wpwakanda/opensi/conditions.html)"),
