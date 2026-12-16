@@ -450,9 +450,39 @@ def manifest():
     return 0
 
 
+def _plant_private_name(files):
+    """Plant a private repository name in front of the record's subject sentence.
+
+    The sentence's language count is read from README.md rather than typed. A typed figure stops matching once
+    the record reaches it, and the edit then changes nothing while the selftest still reports the row as graded
+    by some other file's printing of the same cell."""
+    m = re.search(r"The subject: of ([\d,]+)", files["README.md"])
+    if not m:
+        return files
+    needle = "The subject: of %s" % m.group(1)
+    files["README.md"] = files["README.md"].replace(
+        needle, "See aevov/senton-studio. " + needle, 1)
+    return files
+
+
+def _edit_tier_count(files):
+    """Move the third tier row's seed count by one.
+
+    The count is read from MAP.md's tier table and the replacement is one more than it, so the row keeps editing
+    a figure the record states if the paper's number changes. A typed 1,500 -> 1,600 pair edits nothing once the
+    record reaches either figure, and a no-op leaves cell_COUNTS silent for the wrong reason."""
+    m = re.search(r"^\| 3 [A-Z]+ \|.*?\| about ([\d,]+) seeds \|", files["MAP.md"], re.M)
+    if not m:
+        return files
+    n = int(m.group(1).replace(",", ""))
+    needle = "| about %s seeds |" % m.group(1)
+    files["MAP.md"] = files["MAP.md"].replace(
+        needle, "| about %s seeds |" % format(n + 1, ","), 1)
+    return files
+
+
 MUTANTS = [
-    ("private repository name", lambda f: f.__setitem__("README.md", f["README.md"].replace(
-        "The subject: of 8,324", "See aevov/senton-studio. The subject: of 8,324")), "PRIVATE"),
+    ("private repository name", _plant_private_name, "PRIVATE"),
     ("private-only figure", lambda f: f.__setitem__("MAP.md", f["MAP.md"].replace(
         "## The six dimensions", "## The six dimensions\n\nAn estimate of 150 research-months.")), "PRIVATE"),
     ("amount per unit", lambda f: f.__setitem__("STATUS.md", f["STATUS.md"].replace(
@@ -468,8 +498,7 @@ MUTANTS = [
         "cosmological structure | Specified |", "cosmological structure | Theoretical |")), "COUNTS"),
     ("figure disagrees with table", lambda f: f.__setitem__("figures/aevgr-sections.svg",
         f["figures/aevgr-sections.svg"].replace(">SPECIFIED<", ">THEORETICAL<", 1)), "COUNTS"),
-    ("tier count", lambda f: f.__setitem__("MAP.md", f["MAP.md"].replace(
-        "| about 1,500 seeds |", "| about 1,600 seeds |")), "COUNTS"),
+    ("tier count", _edit_tier_count, "COUNTS"),
     ("dead relative path", lambda f: f.__setitem__("README.md", f["README.md"].replace(
         "[MAP.md](MAP.md)", "[MAP.md](MAAP.md)")), "LINKS"),
     ("heading anchor", lambda f: f.__setitem__("README.md", f["README.md"].replace(
