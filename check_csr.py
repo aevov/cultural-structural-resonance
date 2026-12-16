@@ -513,6 +513,9 @@ def designation_mutants(files):
     pin = printed(r"opensi/blob/([0-9a-f]{40})/DESIGNATION\.md")
     digest = printed(r"`([0-9a-f]{64})`")
     nbytes = printed(r"(\d[\d,]*) bytes")
+    # One more than the count the placement prints, so the row below cannot become a no-op edit if the record ever
+    # reaches a replacement this file was authored against. A no-op leaves the bytes unchanged and the cell silent.
+    nbytes_next = format(int(nbytes.replace(",", "")) + 1, ",")
     head = designation_tip()
     if head is None:
         raise SystemExit("the designation record at %s gives no readable head, so the mutation below has no second "
@@ -526,7 +529,7 @@ def designation_mutants(files):
         ("designation routed at the record repository's head instead of the commit that wrote it",
          cut(pin, head), "DESIGNATION"),
         ("designation digest altered", cut(digest, hashlib.sha256(b"designation").hexdigest()), "DESIGNATION"),
-        ("designation byte read stale", cut("%s bytes" % nbytes, "9,999 bytes"), "DESIGNATION"),
+        ("designation byte read stale", cut("%s bytes" % nbytes, "%s bytes" % nbytes_next), "DESIGNATION"),
         ("Hub page route planted", cut("spaces/wpwakanda/opensi)", "spaces/wpwakanda/opensi/conditions.html)"),
          "DESIGNATION"),
         ("bound turned into an exclusion", cut("is not contested here", "is reserved to this estate alone"),
